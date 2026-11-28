@@ -119,20 +119,21 @@ def create_logger():
 
 
 def get_crosswalk_id(lat: float, long: float) -> str:
+    lat_f = float(lat)
+    long_f = float(long)
     # ensure truncated lat/long first to PRECISION decimal points
-    assert lat == round(
-        lat, PRECISION
+    assert lat_f == round(
+        lat_f, PRECISION
     ), f"Latitude not truncated to {PRECISION} decimal points. {trunc_explanation}"
-    assert long == round(
-        long, PRECISION
+    assert long_f == round(
+        long_f, PRECISION
     ), f"Longitude not truncated to {PRECISION} decimal points. {trunc_explanation}"
 
+    lat_int = round(abs(lat_f) * (10**PRECISION))
+    long_int = round(abs(long_f) * (10**PRECISION))
     return (
-        str(int(lat * (10**PRECISION) * (1 if lat > 0 else -1)))
-        + ("N" if lat > 0 else "S")
-        + "_"
-        + str(int(long * (10**PRECISION) * (1 if long > 0 else -1)))
-        + ("E" if long > 0 else "W")
+        f"{lat_int}{'N' if lat_f >= 0 else 'S'}_"
+        f"{long_int}{'E' if long_f >= 0 else 'W'}"
     )
 
 
@@ -190,7 +191,11 @@ def filter_coordinates(
     # Sample the dataframe and round coordinates
     sampled_df = df.sample(n=sample if sample > 0 else len(df))
     sampled_df["coords"] = sampled_df.apply(
-        lambda row: (round(row.y, PRECISION), round(row.x, PRECISION)), axis=1
+        lambda row: (
+            round(float(row.y), PRECISION),
+            round(float(row.x), PRECISION),
+        ),
+        axis=1,
     )
 
     # Generate filenames for each coordinate

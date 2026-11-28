@@ -118,13 +118,19 @@ def verify(env_name: str, logger: Logger):
     )
     logger.info(f"Filtered to {len(missing_coords)} missing crosswalk images")
     if len(missing_coords) != 0:
+        filenames_set = set(filenames)
         missing_coords["best_match"] = missing_coords["filename"].apply(
-            lambda x: fuzzy_search_optimized(x, filenames)
+            lambda x: fuzzy_search_optimized(x, filenames_set, filenames)
         )
         missing_coords["error"] = missing_coords.apply(
-            lambda row: sum(
-                1 if row["filename"][i] != row["best_match"][i] else 0
-                for i in range(len(row["filename"]))
+            lambda row: (
+                sum(
+                    1 if a != b else 0
+                    for a, b in zip(row["filename"], row["best_match"])
+                )
+                + abs(len(row["filename"]) - len(row["best_match"]))
+                if row["best_match"]
+                else len(row["filename"])
             ),
             axis=1,
         )

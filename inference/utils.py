@@ -227,20 +227,30 @@ def filter_coordinates(
 
 
 def fuzzy_search_optimized(
-    query: str, string_set: set[str], string_list: list[str]
+    query: str,
+    string_set: set[str] | list[str],
+    string_list: list[str] | None = None,
 ) -> str:
     """
     Performs a fuzzy search to find the string with most matching characters in same positions.
 
     Args:
         query: The search string
+        string_set: Set of candidate strings (or list if string_list is omitted)
         string_list: List of strings to search through (all same length as query)
 
     Returns:
-        Best matching string from the list
+        Best matching string from the list, or "" if string_list is empty
     """
+    if string_list is None:
+        string_list = list(string_set)
+        string_set = set(string_list)
+
     if query in string_set:
         return query
+
+    if not string_list:
+        return ""
 
     query_length = len(query)
     max_matches = 0
